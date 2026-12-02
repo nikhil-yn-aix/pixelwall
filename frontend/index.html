@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pixel Wall</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Pixel Wall</h1>
+        <p>One shared canvas. Log in, pick a colour, click a cell, leave your mark.</p>
+    </header>
+    <main>
+        <section class="board">
+            <canvas id="wall" width="640" height="640"></canvas>
+            <p id="hover" class="muted">Hover a cell to see its position</p>
+        </section>
+        <aside>
+            <form id="logged-out">
+                <label for="username">Username</label>
+                <input id="username" maxlength="20" autocomplete="username">
+                <label for="password">Password</label>
+                <input id="password" type="password" maxlength="72" autocomplete="current-password">
+                <div class="row">
+                    <button id="login" type="submit">Log in</button>
+                    <button id="register" type="button" class="secondary">Register</button>
+                </div>
+            </form>
+            <div id="logged-in" hidden>
+                <label>Painting as</label>
+                <p class="who"><strong id="who"></strong> <button id="logout" type="button" class="secondary">Log out</button></p>
+            </div>
+            <label>Colour</label>
+            <div id="palette"></div>
+            <p id="message" class="message"></p>
+            <h2>Top painters</h2>
+            <ol id="leaders"></ol>
+        </aside>
+    </main>
+    <footer>
+        <span>Canvas pod <strong id="pod">...</strong></span>
+        <span id="status" class="muted"></span>
+    </footer>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    loadbalancer:
+      cache:
+        ttl: 5s
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 2000
+          routes:
+            - id: auth
+              uri: lb://auth-service
+              predicates:
+                - Path=/auth/**
+            - id: canvas-read
+              uri: lb://canvas-service
+              predicates:
+                - Path=/api/canvas
+                - Method=GET
+              filters: &retry-reads
+                - name: Retry
+                  args:
+                    retries: 2
+                    methods: GET
+                    series: SERVER_ERROR
+                    backoff:
+                      firstBackoff: 50ms
+                      maxBackoff: 250ms
+                      factor: 2
+            - id: canvas-paint
+              uri: lb://canvas-service
+              predicates:
+                - Path=/api/pixel
+                - Method=POST
+              filters:
+                - name: Retry
+                  args:
+                    retries: 2
+                    methods: POST
+                    # Retry only when no connection was made, so a paint is never applied twice.
+                    series: INFORMATIONAL
+                    exceptions: java.net.ConnectException,io.netty.channel.ConnectTimeoutException
+            - id: leaderboard
+              uri: lb://leaderboard-service
+              predicates:
+                - Path=/api/leaderboard
+                - Method=GET
+              filters: *retry-reads
+            - id: frontend
+              uri: ${pixelwall.frontend-url:http://localhost:8090}
+              predicates:
+                - Path=/,/index.html,/app.js,/style.css
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka}
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${HOSTNAME:local}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true

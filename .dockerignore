@@ -1,0 +1,6 @@
+**/target
+.git
+frontend
+k8s
+scripts
+loadtest
